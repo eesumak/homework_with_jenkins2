@@ -17,6 +17,15 @@ def test_url():
     url = os.getenv("TEST_URL")
     return url
 
+def str2bool(value: str) -> bool:
+    """'true', '1', 'yes' -> True; 'false', '0', 'no' -> False"""
+    value = value.strip().lower()
+    if value in ("true", "1", "yes"):
+        return True
+    if value in ("false", "0", "no"):
+        return False
+    raise pytest.UsageError(f"--headless: ожидаюсь true/false, получил '{value}'")
+
 def pytest_addoption(parser):
     parser.addoption(
         "--browser",
@@ -31,8 +40,9 @@ def pytest_addoption(parser):
     )
     parser.addoption(
         "--headless",
+        type=str2bool,
         default=False,
-        choices=(True, False)
+        help="Запуск в headless-режиме"
     )
     parser.addoption(
         "--screen_resolution",
