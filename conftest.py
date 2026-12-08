@@ -2,17 +2,52 @@ import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from utils import attach
+from dotenv import load_dotenv
+import os
 
+
+load_dotenv()
+
+selenoid_login = os.getenv("SELENOID_LOGIN")
+selenoid_pass = os.getenv("SELENOID_PASS")
+selenoid_url = os.getenv("SELENOID_URL")
+
+@pytest.fixture(scope="session")
+def test_url():
+    url = os.getenv("TEST_URL")
+    return url
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--browser",
+        default="chrome",
+        choices=("chrome","firefox", "edge"),
+        help="Browser to use"
+    )
+    parser.addoption(
+        "--browser_version",
+        default="158.0",
+        help="Browser version to use"
+    )
+    parser.addoption(
+        "--headless",
+        default=False,
+        choices=(True, False)
+    )
+    parser.addoption(
+        "--screen_resolution",
+        default="1920x1080x24"
+    )
 
 @pytest.fixture(scope="function")
-def driver():
+def driver(request):
     options = Options()
 
     selenoid_capabilities = {
-        "browserName": "chrome",
-        "browserVersion": "158.0",
+        "browserName": request.config.getoption("--browser"),
+        "browserVersion": request.config.getoption("--browser_version"),
         "selenoid:options": {
-            "screenResolution": "1920x1080x24",
+            "screenResolution": request.config.getoption("--screen_resolution"),
             "videoScreenSize": "1920x1080",
             "enableVNC": True,
             "enableVideo": True
@@ -23,7 +58,7 @@ def driver():
     options.add_argument("--window-position=0,0")
 
     driver = webdriver.Remote(
-        command_executor="https://user1:1234@selenoid.qa.guru/wd/hub",
+        command_executor=f"https://{selenoid_login}:{selenoid_pass}@{selenoid_url}/wd/hub",
         options=options
     )
     yield driver

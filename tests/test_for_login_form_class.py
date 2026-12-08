@@ -4,6 +4,7 @@ from pages.page_login import LoginFormPage
 
 
 
+
 @allure.feature('Успешный вход')
 @allure.story('Вывод приветствия')
 @allure.title('Тест логина с валидными данными')
@@ -11,9 +12,9 @@ from pages.page_login import LoginFormPage
 @pytest.mark.parametrize(
     "login, password, expected", [("user1", "password1", "Welcome, user1!")]
 )
-def test_valid_data_login(driver, login, password, expected):
+def test_valid_data_login(driver, test_url, login, password, expected):
     login_form = LoginFormPage(driver)
-    login_form.open()
+    login_form.open(test_url)
     with allure.step("Авторизация"):
         login_form.field_login(login)
         login_form.field_password(password)
@@ -33,9 +34,9 @@ def test_valid_data_login(driver, login, password, expected):
         ("", "password1", "Login is required (minimum 3 characters)"),
     ],
 )
-def test_invalid_login(driver, login, password, expected):
+def test_invalid_login(driver, test_url, login, password, expected):
     login_form = LoginFormPage(driver)
-    login_form.open()
+    login_form.open(test_url)
     login_form.field_login(login)
     login_form.field_password(password)
     login_form.login_button()
@@ -44,9 +45,9 @@ def test_invalid_login(driver, login, password, expected):
 @allure.feature('Неуспешный вход')
 @allure.story('Пустой ввод')
 @pytest.mark.negativ
-def test_empty_fields(driver):
+def test_empty_fields(driver, test_url):
     login_form = LoginFormPage(driver)
-    login_form.open()
+    login_form.open(test_url)
     login_form.login_button()
     assert login_form.error_message_text() == (
         "Login and password are required" " (minimum 3 and 6 characters)"
@@ -56,9 +57,9 @@ def test_empty_fields(driver):
 @pytest.mark.parametrize(
     "login, password, expected", [("user1", "password1", "Welcome, user1!")]
 )
-def test_logout(driver, login, password, expected):
+def test_logout(driver, test_url, login, password, expected):
     login_form = LoginFormPage(driver)
-    login_form.open()
+    login_form.open(test_url)
     with allure.step("Логин"):
         login_form.field_login(login)
         login_form.field_password(password)

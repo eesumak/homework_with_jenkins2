@@ -5,7 +5,6 @@ from selenium.webdriver.support import expected_conditions as ec
 
 
 class LoginFormPage:
-    URL = "https://qa-guru.github.io/one-page-form/login.html"
     LOGIN_FIELD = (By.ID, "login-input")
     PASSWORD_FIELD = (By.ID, "password-input")
     LOGIN_BUTTON = (By.ID, "submit-button")
@@ -17,9 +16,9 @@ class LoginFormPage:
     def __init__(self, driver):
         self.driver = driver
 
-    def open(self):
+    def open(self,url):
         with allure.step('Открытие формы логина'):
-            self.driver.get(self.URL)
+            self.driver.get(url)
             self.wait = WebDriverWait(self.driver, 5)
 
     def field_login(self, login):
